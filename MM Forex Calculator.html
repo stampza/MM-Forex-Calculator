@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="MM Forex Calculator">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Forex Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .input-group input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            outline: none;
+        }
+        
+        .input-group input[type="number"]:focus {
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .checkbox-label input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        
+        .input-hint {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+        
+        .results {
+            margin-top: 30px;
+        }
+        
+        .result-box {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .result-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .result-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .result-value {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        
+        .order-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .order-card.calculated {
+            border: 2px solid #4caf50;
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .order-number {
+            font-size: 16px;
+            font-weight: bold;
+            color: #64b5f6;
+        }
+        
+        .order-lot {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        
+        .order-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+        
+        .loss-amount {
+            color: #ef5350;
+        }
+        
+        .info-box {
+            background: rgba(33, 150, 243, 0.2);
+            border: 1px solid rgba(33, 150, 243, 0.4);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+        
+        .spacing-box {
+            background: rgba(156, 39, 176, 0.2);
+            border: 1px solid rgba(156, 39, 176, 0.4);
+        }
+        
+        .total-box {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.4);
+        }
+        
+        .loss-box {
+            background: rgba(239, 83, 80, 0.2);
+            border: 2px solid rgba(239, 83, 80, 0.5);
+            margin-top: 15px;
+        }
+        
+        .loss-value {
+            color: #ef5350;
+            font-size: 26px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Forex Calculator</h1>
+            <p>คำนวณ SL & Lot สำหรับ Trading</p>
+        </div>
+        
+        <div class="input-group">
+            <label>จำนวนเงินที่ยอมเสีย ($)</label>
+            <input type="number" id="riskAmount" value="50" step="0.01">
+        </div>
+        
+        <div class="input-group">
+            <label>ระยะ SL รวม (จุด/points)</label>
+            <input type="number" id="slPoints" value="700" step="0.01">
+        </div>
+        
+        <div class="input-group">
+            <label>จำนวนไม้</label>
+            <input type="number" id="numOrders" value="3" step="1" min="1">
+        </div>
+        
+        <div class="input-group">
+            <label class="checkbox-label">
+                <input type="checkbox" id="doubleMiddle">
+                <span>ให้ไม้ที่ 2 ใช้ Lot 2 เท่าของไม้แรก</span>
+            </label>
+            <div class="input-hint">
+                ถ้าติ๊กถูก: ไม้ที่ 2 จะเป็น 2x ของไม้ 1, ไม้ที่ 3 คำนวณจากเงินที่เหลือ
+            </div>
+        </div>
+        
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        function calculate() {
+            var risk = parseFloat(document.getElementById('riskAmount').value) || 0;
+            var totalSL = parseFloat(document.getElementById('slPoints').value) || 0;
+            var orders = parseInt(document.getElementById('numOrders').value) || 1;
+            var doubleMiddle = document.getElementById('doubleMiddle').checked;
+            
+            if (risk <= 0 || totalSL <= 0 || orders <= 0) {
+                document.getElementById('results').innerHTML = '';
+                return;
+            }
+            
+            var spacing = totalSL / orders;
+            var initialLot = risk / totalSL;
+            var lotPerOrder = initialLot / orders;
+            var roundedLot = Math.round(lotPerOrder * 100) / 100;
+            
+            var orderDetails = [];
+            var remainingRisk = risk;
+            var totalLot = 0;
+            
+            if (doubleMiddle && orders >= 3) {
+                for (var i = 0; i < orders; i++) {
+                    var currentSL = totalSL - (spacing * i);
+                    
+                    if (i === 0) {
+                        var loss1 = roundedLot * currentSL;
+                        orderDetails.push({
+                            order: i + 1,
+                            lot: roundedLot.toFixed(2),
+                            sl: currentSL.toFixed(2),
+                            loss: loss1.toFixed(2),
+                            type: 'fixed'
+                        });
+                        remainingRisk -= loss1;
+                        totalLot += roundedLot;
+                    } else if (i === 1) {
+                        var doubleLot = roundedLot * 2;
+                        var loss2 = doubleLot * currentSL;
+                        orderDetails.push({
+                            order: i + 1,
+                            lot: doubleLot.toFixed(2),
+                            sl: currentSL.toFixed(2),
+                            loss: loss2.toFixed(2),
+                            type: 'double'
+                        });
+                        remainingRisk -= loss2;
+                        totalLot += doubleLot;
+                    } else {
+                        var finalLot = remainingRisk / currentSL;
+                        orderDetails.push({
+                            order: i + 1,
+                            lot: finalLot.toFixed(2),
+                            sl: currentSL.toFixed(2),
+                            loss: remainingRisk.toFixed(2),
+                            type: 'calculated'
+                        });
+                        totalLot += finalLot;
+                    }
+                }
+            } else {
+                for (var i = 0; i < orders; i++) {
+                    var currentSL = totalSL - (spacing * i);
+                    
+                    if (i < orders - 1) {
+                        var lossAmount = roundedLot * currentSL;
+                        orderDetails.push({
+                            order: i + 1,
+                            lot: roundedLot.toFixed(2),
+                            sl: currentSL.toFixed(2),
+                            loss: lossAmount.toFixed(2),
+                            type: 'fixed'
+                        });
+                        remainingRisk -= lossAmount;
+                        totalLot += roundedLot;
+                    } else {
+                        var finalLot = remainingRisk / currentSL;
+                        orderDetails.push({
+                            order: i + 1,
+                            lot: finalLot.toFixed(2),
+                            sl: currentSL.toFixed(2),
+                            loss: remainingRisk.toFixed(2),
+                            type: 'calculated'
+                        });
+                        totalLot += finalLot;
+                    }
+                }
+            }
+            
+            var html = '<div class="result-box spacing-box">';
+            html += '<div class="result-row">';
+            html += '<span class="result-label">ระยะห่างแต่ละไม้</span>';
+            html += '<span class="result-value">' + spacing.toFixed(2) + ' จุด</span>';
+            html += '</div></div>';
+            
+            html += '<div class="result-box total-box">';
+            html += '<div class="result-row">';
+            html += '<span class="result-label">Total Lot รวม</span>';
+            html += '<span class="result-value">' + totalLot.toFixed(2) + '</span>';
+            html += '</div></div>';
+            
+            html += '<div style="margin-top: 20px;">';
+            for (var j = 0; j < orderDetails.length; j++) {
+                var order = orderDetails[j];
+                var isCalculated = order.type === 'calculated';
+                var isDouble = order.type === 'double';
+                var cardClass = (isCalculated || isDouble) ? 'order-card calculated' : 'order-card';
+                
+                html += '<div class="' + cardClass + '">';
+                html += '<div class="order-header">';
+                html += '<span class="order-number">ไม้ที่ ' + order.order;
+                if (isDouble) {
+                    html += ' (2x)';
+                }
+                if (isCalculated) {
+                    html += ' (MAX)';
+                }
+                html += '</span>';
+                html += '<span class="order-lot">' + order.lot + ' lot</span>';
+                html += '</div>';
+                html += '<div class="order-details">';
+                html += '<span>SL: ' + order.sl + ' จุด</span>';
+                html += '<span class="loss-amount">เสีย: $' + order.loss + '</span>';
+                html += '</div>';
+                html += '</div>';
+            }
+            html += '</div>';
+            
+            html += '<div class="info-box">';
+            html += '(2x) = Lot 2 เท่า | (MAX) = คำนวณจากเงินที่เหลือ';
+            html += '</div>';
+            
+            var totalLoss = 0;
+            for (var k = 0; k < orderDetails.length; k++) {
+                totalLoss += parseFloat(orderDetails[k].loss);
+            }
+            
+            html += '<div class="result-box loss-box">';
+            html += '<div class="result-row">';
+            html += '<span class="result-label" style="font-size: 16px;">ยอดเสียรวมทั้งหมด (ถ้าโดน SL)</span>';
+            html += '<span class="result-value loss-value">$' + totalLoss.toFixed(2) + '</span>';
+            html += '</div></div>';
+            
+            document.getElementById('results').innerHTML = html;
+        }
+        
+        document.getElementById('riskAmount').addEventListener('input', calculate);
+        document.getElementById('slPoints').addEventListener('input', calculate);
+        document.getElementById('numOrders').addEventListener('input', calculate);
+        document.getElementById('doubleMiddle').addEventListener('change', calculate);
+        
+        calculate();
+    </script>
+</body>
+</html>
